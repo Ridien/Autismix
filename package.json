@@ -1,0 +1,30 @@
+{
+  "name": "nuxt-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@mdi/font": "^7.4.47",
+    "@pinia/nuxt": "^0.7.0",
+    "bcrypt-nodejs": "^0.0.3",
+    "firebase": "^11.0.2",
+    "firebase-admin": "^13.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "nuxt": "^3.14.1592",
+    "pinia": "^2.2.6",
+    "sass-loader": "^16.0.3",
+    "vite-plugin-vuetify": "^2.0.4",
+    "vue": "latest",
+    "vue-router": "latest",
+    "vuetify": "^3.7.4"
+  },
+  "devDependencies": {
+    "sass": "^1.81.0"
+  }
+}
