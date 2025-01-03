@@ -12,6 +12,9 @@
 					<v-list-item prepend-icon="mdi-hospital-box" to="/admin/clinic">
 						<v-list-item-title>Clínicas</v-list-item-title>
 					</v-list-item>
+					<v-list-item prepend-icon="mdi-school" to="/admin/school">
+						<v-list-item-title>Escolas</v-list-item-title>
+					</v-list-item>
 				</v-list>
 			</v-navigation-drawer>
 			<router-view />
