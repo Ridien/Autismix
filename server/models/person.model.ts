@@ -57,10 +57,18 @@ export class Person {
 
     static getPersonById = async (id: string) => {
         try {
+            console.log(id)
             const docRef = await db.collection('persons').doc(id).get();
             if (!docRef.exists) {
                 return null;
             }
+            const personData = docRef.data();
+            if (personData) {
+                const person = new Person(personData.nome_completo, personData.data_nascimento, personData.contato, personData.created_at, personData.updated_at, personData.user_id, docRef.id, personData.cpf);
+                return person;
+            }
+            return null;
+
         } catch (e) {
             console.error("Error fetching person: ", e);
             throw e;

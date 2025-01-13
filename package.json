@@ -10,6 +10,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@google/generative-ai": "^0.21.0",
     "@mdi/font": "^7.4.47",
     "@pinia/nuxt": "^0.7.0",
     "bcrypt-nodejs": "^0.0.3",

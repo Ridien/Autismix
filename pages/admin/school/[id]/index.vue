@@ -6,6 +6,7 @@
                     <IconTab v-model="currentTab" :tabs="[
                         { icon: 'mdi-information' },
                         { icon: 'mdi-account' },
+                        { icon: 'mdi-account-school' }
                     ]" />
                 </div>
                 <v-col cols="11">
@@ -50,8 +51,65 @@
                     </v-card color="primary">
                     <v-card color="primary" flat min-height="85vh" v-else-if="currentTab === 1">
                         <v-row class="py-8" justify="center" no-gutters>
-                            <v-col class="bg-primary-light" cols="11">
-                            
+                            <v-col cols="11">
+                                <v-row justify="end" no-gutters>
+                                    <v-btn :to="`/admin/student/create?schoolId=${school.id}`" color="green" class="my-5">Criar Estudante</v-btn>
+                                </v-row>
+                                <v-data-table :headers="headers" :items="students" :items-per-page="5"
+                                    class="elevation-1">
+                                    <template #item.created_at="{ item }">
+                                        {{ formatDate(new Timestamp(item.created_at._seconds,
+                                            item.created_at._nanoseconds).toDate()) }}
+                                    </template>
+                                    <template #item.updated_at="{ item }">
+                                        {{ formatDate(new Timestamp(item.updated_at._seconds,
+                                            item.updated_at._nanoseconds).toDate()) }}
+                                    </template>
+                                    <template #item.actions="{ item }">
+                                        <v-row no-gutters>
+                                            <v-tooltip location="top">
+                                                <template v-slot:activator="{ props }">
+                                                    <v-btn color="primary" v-bind="props" class="ma-2" small icon
+                                                        :to="`/admin/student/${item.id}/case-study/create`">
+                                                        <v-icon class="text-white">mdi-file-document</v-icon>
+                                                    </v-btn>
+                                                </template>
+                                                <span>Criar Estudo de Caso</span>
+                                            </v-tooltip>
+                                            <v-tooltip location="top">
+                                                <template v-slot:activator="{ props }">
+                                                    <v-btn color="green" v-bind="props" class="ma-2" small icon
+                                                        :to="`/admin/student/${item.id}/pei/create`">
+                                                        <v-icon class="text-white">mdi-file-star-outline</v-icon>
+                                                    </v-btn>
+                                                </template>
+                                                <span>Criar Pei</span>
+                                            </v-tooltip>
+                                        </v-row>
+                                    </template>
+                                </v-data-table>
+                            </v-col>
+                        </v-row>
+                    </v-card>
+                    <v-card color="primary" flat min-height="85vh" v-else-if="currentTab === 2">
+                        <v-row class="py-8" justify="center" no-gutters>
+                            <v-col cols="11">
+                                <v-row justify="end" no-gutters>
+                                    <v-btn :to="`/admin/teacher/create?schoolId=${school.id}`" color="green" class="my-5">Criar Professor</v-btn>
+                                </v-row>
+                                <v-data-table :headers="headers_teacher" :items="teachers" :items-per-page="5"
+                                    class="elevation-1">
+                                    <template #item.created_at="{ item }">
+                                        {{ formatDate(new Timestamp(item.created_at._seconds,
+                                            item.created_at._nanoseconds).toDate()) }}
+                                    </template>
+                                    <template #item.updated_at="{ item }">
+                                        {{ formatDate(new Timestamp(item.updated_at._seconds,
+                                            item.updated_at._nanoseconds).toDate()) }}
+                                    </template>
+                                    <template #item.actions="{ item }">
+                                    </template>
+                                </v-data-table>
                             </v-col>
                         </v-row>
                     </v-card>
@@ -62,6 +120,8 @@
 </template>
 
 <script lang="ts" setup>
+import { Timestamp } from 'firebase/firestore'
+
 definePageMeta({
     layout: 'admin'
 })
@@ -69,7 +129,58 @@ const currentTab = ref(0)
 const { $api } = useNuxtApp()
 const route = useRoute()
 const students = ref<any[]>([])
-
+const teachers = ref<any[]>([])
+const headers = [
+    {
+        title: 'Nome',
+        value: 'person.nome_completo',
+        sortable: true
+    },
+    {
+        title: "Série",
+        value: 'school_grade',
+        sortable: true
+    },
+    {
+        title: 'Data de criação',
+        value: 'created_at',
+        sortable: true
+    },
+    {
+        title: 'Data de atualização',
+        value: 'updated_at',
+        sortable: true
+    },
+    {
+        title: 'Ações',
+        value: 'actions',
+        justify: 'center',
+        sortable: false
+    }
+]
+const headers_teacher = [
+    {
+        title: 'Nome',
+        value: 'person.nome_completo',
+        sortable: true
+    },
+    {
+        title: 'Data de criação',
+        value: 'created_at',
+        sortable: true
+    },
+    {
+        title: 'Data de atualização',
+        value: 'updated_at',
+        sortable: true
+    },
+    {
+        title: 'Ações',
+        value: 'actions',
+        justify: 'center',
+        sortable: false
+    }
+]
 
 const school = reactive({
     created_at: {
@@ -112,8 +223,26 @@ const fetchStudentsFromSchool = async () => {
     }
 }
 
+const fetchTeachersFromSchool = async () => {
+    const response = await $api(`/api/admin/school/${route.params.id}/teacher/get-all`)
+    if (response && response.data) {
+        teachers.value = response.data
+    }
+}
+
+const formatDate = (date: Date) => {
+    return date.toLocaleDateString('pt-BR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+}
+
 fetchSchool()
 fetchStudentsFromSchool()
+fetchTeachersFromSchool()
 
 </script>
 
@@ -140,4 +269,5 @@ fetchStudentsFromSchool()
     align-items: center;
     cursor: pointer;
 }
+
 </style>

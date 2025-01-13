@@ -3,3 +3,6 @@
     $body-font-family: 'Lato'
 );
     
+.v-tooltip > .v-overlay__content {
+    background-color: rgba(var(--v-theme-secondary), 1) !important;
+}

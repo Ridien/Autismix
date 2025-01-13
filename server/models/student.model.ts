@@ -1,9 +1,7 @@
 import { db } from "../utils/db";
 import { Person } from "./person.model";
+import { Teacher } from "./teacher.model";
 
-interface Teacher  {
-    id: string;
-}
 
 export class Student extends Person{
     school_id: string;
@@ -38,7 +36,7 @@ export class Student extends Person{
         diagnostic: string;
         student_description: string;
         school_grade: string;
-        teachers: Teacher[];
+        teachers: [];
     }) => {
         try {
             const { teachers, ...studentData } = student;
@@ -51,7 +49,7 @@ export class Student extends Person{
                 user_id: studentData.user_id,
                 cpf: studentData.cpf || ""
             });
-            console.log(studentData)
+            const batch = db.batch();
             const docRef = await db.collection("students").add({
                 diagnostic: studentData.diagnostic,
                 student_description: studentData.student_description,
@@ -82,6 +80,7 @@ export class Student extends Person{
             if (teachers && teachers.length > 0) {
                 await this.addTeachers(docRef.id, teachers);
             }
+            await batch.commit();
             return newStudent;
 
         } catch (e) {
@@ -90,13 +89,13 @@ export class Student extends Person{
         }
     };
 
-    static addTeachers = async (studentId: string, teachers: Teacher[]) => {
+    static addTeachers = async (studentId: string, teachers: []) => {
         try {
             const batch = db.batch();
+            console.log(teachers)
             teachers.forEach((teacher) => {
-                const teacherRef = db.collection("teachers").doc(teacher.id);
-                const studentTeacherRef = db.collection("students").doc(studentId).collection("teachers").doc(teacher.id);
-                batch.set(studentTeacherRef, { teacherRef: teacherRef });
+                Student.linkTeacherToStudent(teacher, studentId)
+                Teacher.linkStudentToTeacher(teacher, studentId);
             });
             await batch.commit();
             return true;
@@ -110,13 +109,17 @@ export class Student extends Person{
         try {
             const querySnapshot = await db.collection("students").where("school_id", "==", schoolId).get();
             const students = await Promise.all(querySnapshot.docs.map(async (doc) => {
+                const person = await Person.getPersonById(doc.data().person_id);
+                console.log(person)
                 const teachers = await this.getTeachers(doc.id);
                 return {
                     id: doc.id,
                     ...doc.data(),
+                    person: person,
                     teachers: teachers
                 };
             }));
+            
             return students;
         } catch (e) {
             console.error("Error fetching students: ", e);
@@ -130,22 +133,28 @@ export class Student extends Person{
             if (!docRef.exists) {
                 return null;
             }
+            const person = await Person.getPersonById(docRef?.data()?.person_id);
+
             const studentData = docRef.data();
+            if(!studentData) {
+                return null;
+            }
+            studentData.person = person;
             if (studentData) {
                 const teachers = await this.getTeachers(id);
                 const student = new Student(
-                    studentData.nome_completo,
-                    studentData.data_nascimento,
-                    studentData.contato,
+                    studentData.person.nome_completo,
+                    studentData.person.data_nascimento,
+                    studentData.person.contato,
                     studentData.created_at,
                     studentData.updated_at,
-                    studentData.user_id,
-                    docRef.id,
-                    studentData.cpf,
+                    studentData.person.user_id,
+                    studentData.person_id,
+                    studentData.person.cpf,
                     studentData.school_id,
-                    studentData.student_id,
-                    studentData.student_created_at,
-                    studentData.student_updated_at,
+                    studentData.person_id,
+                    studentData.created_at,
+                    studentData.updated_at,
                     studentData.diagnostic,
                     studentData.student_description,
                     studentData.school_grade,
@@ -171,7 +180,8 @@ export class Student extends Person{
                 const teacherDoc = await teacherRef.get();
                 teachers.push({
                     id: teacherDoc.id,
-                });
+                    ...teacherDoc.data()
+                } as Teacher);
             });
             return teachers;
         } catch (e) {
@@ -179,5 +189,19 @@ export class Student extends Person{
             throw e;
         }
     };
+
+    static linkTeacherToStudent = async (teacherId: string, studentId: string) => {
+        try {
+            console.log(teacherId, studentId)
+            const teacherRef = db.collection("teachers").doc(teacherId);
+            const studentRef = db.collection("students").doc(studentId);
+            const teacherStudentRef = studentRef.collection("teachers").doc(teacherId);
+            await teacherStudentRef.set({ teacherRef: teacherRef });
+            return db.collection("students").doc(studentId).collection("teachers").doc(teacherId).get();
+        } catch (e) {
+            console.error("Error linking teacher to student: ", e);
+            throw e;
+        }
+    }
 
 }

@@ -27,7 +27,7 @@
 							<v-row no-gutters align="center" class="my-2">
 								<p class="body-1 text-textDefault">Data de atualização:</p>
 								<p class="body-1 mx-5">{{ new Timestamp(healthPlan.updated_at._seconds,
-									healthPlan.updated_at._nanoseconds).toDate() || healthPlan.created_at }}</p>
+									healthPlan.updated_at._nanoseconds).toDate() || healthPlan.updated_at }}</p>
 							</v-row>
 						</v-col>
 					</v-row>

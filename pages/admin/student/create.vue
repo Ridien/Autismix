@@ -11,12 +11,12 @@
                         required></v-text-field>
                     <v-textarea v-model="student.diagnostic" label="Diagnóstico" :rules="requiredRules"
                         required></v-textarea>
-                    <v-text-field v-model="student.student_description" label="Descrição do Estudante"
-                        :rules="requiredRules" required></v-text-field>
+                    <v-text-field v-model="student.student_description" label="Descrição do Estudante"></v-text-field>
                     <v-text-field v-model="student.school_grade" label="Série/Ano" :rules="requiredRules"
                         required></v-text-field>
+                    <v-autocomplete v-if="teachers.length > 0" multiple v-model="student.teachers" :items="teachers" item-title="person.nome_completo" item-value="id" label="Professores"></v-autocomplete>
 
-                    <v-select v-model="student.school_id" :items="schools" item-title="nome" item-value="id" label="Escola"
+                    <v-select v-if="!useRoute().query.schoolId" v-model="student.school_id" :items="schools" item-title="nome" item-value="id" label="Escola"
                         :rules="requiredRules" required></v-select>
                     <v-btn color="success" @click="submit">Salvar</v-btn>
                 </v-col>
@@ -32,7 +32,7 @@ definePageMeta({
     layout: 'admin'
 })
 const { $api } = useNuxtApp()
-
+const route = useRoute()
 const setAlert = function (message: string, type: 'success' | 'error' | 'info') {
     alertsStore.addAlert(message, type)
 };
@@ -48,13 +48,14 @@ let student = reactive({
     contato: '',
     diagnostic: '',
     school_id: '',
+    teachers: [],
     student_description: '',
     school_grade: '',
     created_at: null,
     updated_at: null,
 });
 
-
+const teachers = ref<any[]>([]);
 const schools = ref<any[]>([]);
 
 
@@ -81,6 +82,16 @@ const getSchools = async () => {
 };
 
 getSchools();
+const fetchTeachersFromSchool = async () => {
+    const response = await $api(`/api/admin/school/${route.query.schoolId}/teacher/get-all`)
+    if (response && response.data) {
+        teachers.value = response.data
+    }
+}
 
+if(useRoute().query.schoolId) {
+    student.school_id = String(useRoute()?.query?.schoolId) || ''
+    fetchTeachersFromSchool()
+}
 
 </script>
