@@ -37,6 +37,7 @@ build_image:
     #DOCKER_TLS_VERIFY: 1 #Optional. To activate later when needed
     #DOCKER_CERT_PATH: /certs/client #Optional. To activate later when needed
   script:
+    - cat /etc/hosts
     - docker info  # Useful for debugging - check connection
     - docker build -t $IMAGE_NAME .
     - docker build -t $CI_REGISTRY_IMAGE:latest .
