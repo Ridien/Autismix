@@ -27,20 +27,30 @@ variables:
 
 build_image:
   stage: build
-  image: docker:latest
+  image: docker:latest  # Use the official Docker image
   services:
     - name: docker:dind
       alias: docker
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""  # Important: Set to empty string for insecure connection
-  script:
-    - docker build -t $IMAGE_NAME .
-    - docker build -t $CI_REGISTRY_IMAGE:latest .
-    - docker push $IMAGE_NAME
-    - docker push $CI_REGISTRY_IMAGE:latest
+    # VERY IMPORTANT: Tell the Docker client where the dind service is.
+    DOCKER_HOST: tcp://docker:2376
+    # Enable TLS for secure communication (even if we don't use custom certs)
+    DOCKER_TLS_VERIFY: 1
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_CERT_PATH: "/certs/client"
+    # Often necessary, even if set to an empty string.
+    # These are usually provided by the dind service, but sometimes need explicit setting.
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
+    - echo "Docker Info (Before Build):"
+    - docker info  # This is for debugging; see if it connects to dind.
+  script:
+    - echo "Image Name : $IMAGE_NAME" #Added for debug
+    - echo "Registry Image : $CI_REGISTRY_IMAGE" #Added for debug
+    - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
+    - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
+    - docker push $IMAGE_NAME       # Push the tagged image
+    - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
 
 
 unit-test-job:   # This job runs in the test stage.
