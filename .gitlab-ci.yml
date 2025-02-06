@@ -22,7 +22,6 @@ stages:
   - deploy
 
 variables:
-  # Use predefined CI variables for image name.  MUCH easier to manage.
   IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
 build_image:
@@ -32,21 +31,15 @@ build_image:
     - name: docker:dind
       alias: docker
   variables:
-    # VERY IMPORTANT: Tell the Docker client where the dind service is.
     DOCKER_HOST: tcp://docker:2376
-    # Enable TLS for secure communication (even if we don't use custom certs)
     DOCKER_TLS_VERIFY: 1
     DOCKER_TLS_CERTDIR: "/certs"
     DOCKER_CERT_PATH: "/certs/client"
-    # Often necessary, even if set to an empty string.
-    # These are usually provided by the dind service, but sometimes need explicit setting.
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
     - echo "Docker Info (Before Build):"
     - docker info  # This is for debugging; see if it connects to dind.
   script:
-    - echo "Image Name : $IMAGE_NAME" #Added for debug
-    - echo "Registry Image : $CI_REGISTRY_IMAGE" #Added for debug
     - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
     - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
     - docker push $IMAGE_NAME       # Push the tagged image
