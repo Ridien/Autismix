@@ -17,6 +17,7 @@
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
 
 stages:
+  - prepare_certs
   - build
   - test
   - deploy
@@ -24,36 +25,46 @@ stages:
 variables:
   IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
+prepare_certs:
+  stage: prepare_certs
+  image: docker:20.10.16
+  services:
+    - name: docker:20.10.16-dind
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"  # Standard location inside dind
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_HOST: "tcp://docker:2376"
+  script:
+    - sleep 5  # Wait for DIND to start and generate certs
+    - mkdir -p certs
+    - docker cp docker:/certs .
+    - mv certs/* ./certs/
+  artifacts:
+    paths:
+      - certs/
+
 build:
   stage: build
   image: docker:20.10.16
   services:
     - name: docker:20.10.16-dind
       alias: docker
-      # We can't use 'volumes' here.  We'll use artifacts.
-      entrypoint: ["sh", "-c"] # Override the default entrypoint
-      command: [
-        # Generate the certificates and then sleep indefinitely
-        "dockerd-entrypoint.sh &",
-        "sleep 2", # Give dockerd time to start and generate certs
-        "mkdir -p /tmp/certs", # Directory to store copied certs
-        "cp -r /certs/* /tmp/certs/", #copy files
-        "sleep infinity"
-      ]
   variables:
     IMAGE_NAME: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
-    DOCKER_TLS_CERTDIR: "/tmp/certs" # Use /tmp/certs
+    DOCKER_TLS_CERTDIR: "/builds/$CI_PROJECT_PATH/certs/client" # Path to artifacts
     DOCKER_TLS_VERIFY: "1"
     DOCKER_HOST: "tcp://docker:2376"
-    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR"
   before_script:
-    - mkdir -p /tmp/certs
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker build -t $IMAGE_NAME .
     - docker build -t $CI_REGISTRY_IMAGE:latest .
     - docker push $IMAGE_NAME
     - docker push $CI_REGISTRY_IMAGE:latest
+  needs:
+    - prepare_certs
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
