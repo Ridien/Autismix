@@ -30,7 +30,6 @@ build_image:
   image: docker:latest  # Use the official Docker image
   tags:
     - build
-    - deploy
   services:
     - docker:dind    # Docker-in-Docker (necessary for building inside a Docker container)
   script:
@@ -58,7 +57,6 @@ deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
   tags:
     - build
-    - deploy
   environment: production
   script:
     - echo "Deploying application..."
