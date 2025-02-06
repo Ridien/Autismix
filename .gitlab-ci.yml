@@ -30,7 +30,6 @@ build_image:
   image: docker:latest  # Use the official Docker image
   services:
   - name: docker:dind
-  alias: docker
   script:
   - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
   - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
