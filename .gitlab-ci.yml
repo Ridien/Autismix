@@ -16,38 +16,35 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
 
-stages:          # List of stages for jobs, and their order of execution
+stages:
   - build
+  - push
   - test
   - deploy
 
 variables:
-  # Define the image name using CI/CD variables
+  # Use predefined CI variables for image name.  MUCH easier to manage.
   IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
 build_image:
   stage: build
-  image: docker:latest
+  image: docker:latest  # Use the official Docker image
   services:
-    - docker:dind  # Docker-in-Docker (DIND) for building images
-  before_script:
-    - docker info
+    - docker:dind    # Docker-in-Docker (necessary for building inside a Docker container)
   script:
-    - docker build -t $IMAGE_NAME .  # Build the image, tagging it with the commit SHA
-  only:
-    - main # Or your main/master branch
+    - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
+    - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
 
 push_image:
-  stage: build
+  stage: push
   image: docker:latest
   services:
     - docker:dind
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_JOB_TOKEN $CI_REGISTRY  # Login to the registry
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
   script:
-    - docker push $IMAGE_NAME  # Push the image
-  only:
-    - main
+    - docker push $IMAGE_NAME       # Push the tagged image
+    - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
