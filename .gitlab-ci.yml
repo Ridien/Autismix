@@ -33,6 +33,8 @@ build:
   script:
     - docker build -t my-docker-image .
     - docker run my-docker-image /script/to/run/tests
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
 
 
 unit-test-job:   # This job runs in the test stage.
