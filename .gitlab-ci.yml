@@ -17,7 +17,6 @@
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
 
 stages:
-  - prepare_certs
   - build
   - test
   - deploy
@@ -25,46 +24,19 @@ stages:
 variables:
   IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
-prepare_certs:
-  stage: prepare_certs
-  image: docker:20.10.16
-  services:
-    - name: docker:20.10.16-dind
-      alias: docker
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"  # Standard location inside dind
-    DOCKER_TLS_VERIFY: "1"
-    DOCKER_HOST: "tcp://docker:2376"
-  script:
-    - sleep 5  # Wait for DIND to start and generate certs
-    - mkdir -p certs
-    - docker cp docker:/certs .
-    - mv certs/* ./certs/
-  artifacts:
-    paths:
-      - certs/
 
-build:
+build_image:
   stage: build
-  image: docker:20.10.16
+  image: docker:latest  # Use the official Docker image
   services:
-    - name: docker:20.10.16-dind
-      alias: docker
-  variables:
-    IMAGE_NAME: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
-    DOCKER_TLS_CERTDIR: "/builds/$CI_PROJECT_PATH/certs/client" # Path to artifacts
-    DOCKER_TLS_VERIFY: "1"
-    DOCKER_HOST: "tcp://docker:2376"
-    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR"
-  before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - name: docker:dind
   script:
-    - docker build -t $IMAGE_NAME .
-    - docker build -t $CI_REGISTRY_IMAGE:latest .
-    - docker push $IMAGE_NAME
-    - docker push $CI_REGISTRY_IMAGE:latest
-  needs:
-    - prepare_certs
+    - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
+    - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
+    - docker push $IMAGE_NAME       # Push the tagged image
+    - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
