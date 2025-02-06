@@ -21,11 +21,29 @@ stages:          # List of stages for jobs, and their order of execution
   - test
   - deploy
 
-build-job:       # This job runs in the build stage, which runs first.
+build_image:
   stage: build
+  image: docker:latest
+  services:
+    - docker:dind  # Docker-in-Docker (DIND) for building images
+  before_script:
+    - docker info
   script:
-    - echo "Compiling the code..."
-    - echo "Compile complete."
+    - docker build -t $IMAGE_NAME .  # Build the image, tagging it with the commit SHA
+  only:
+    - main # Or your main/master branch
+
+push_image:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_JOB_TOKEN $CI_REGISTRY  # Login to the registry
+  script:
+    - docker push $IMAGE_NAME  # Push the image
+  only:
+    - main
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
