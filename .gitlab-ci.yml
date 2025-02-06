@@ -27,16 +27,20 @@ variables:
 
 build_image:
   stage: build
-  image: docker:latest  # Use the official Docker image
+  image: docker:latest
   services:
-  - name: docker:dind
+    - name: docker:dind
+      alias: docker
+      command: ["--tls=false"] #Disable tls since we aren't setting certs.
+  variables:
+     DOCKER_TLS_CERTDIR: ""  # Disable TLS
   script:
-  - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
-  - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
-  - docker push $IMAGE_NAME       # Push the tagged image
-  - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
+    - docker build -t $IMAGE_NAME .
+    - docker build -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $IMAGE_NAME
+    - docker push $CI_REGISTRY_IMAGE:latest
   before_script:
-  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
