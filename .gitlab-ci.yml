@@ -30,11 +30,9 @@ build_image:
   image: docker:latest  # Use the official Docker image
   services:
   - name: docker:dind
+    entrypoint: ["dockerd-entrypoint.sh", "--tls=false"]
   script:
-    - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
-    - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
-    - docker push $IMAGE_NAME       # Push the tagged image
-    - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
+    - export DOCKER_HOST=tcp://127.0.0.1:2375 && docker build --pull -t ${CI_REGISTRY_IMAGE} .
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
 
