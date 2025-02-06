@@ -26,17 +26,26 @@ variables:
 
 build:
   stage: build
-  image: $CI_REGISTRY/group/project/docker:20.10.16
+  image: docker:20.10.16  # Use the official Docker image, not a custom one
   services:
-    - name: $CI_REGISTRY/group/project/docker:20.10.16-dind
+    - name: docker:20.10.16-dind  # Use the official Docker-in-Docker image
       alias: docker
+  variables:
+    # Define the image name with the full registry path AND the tag.
+    # This is crucial for clarity and avoiding errors.
+    IMAGE_NAME: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" 
+    # Force using TLS for DIND
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_HOST: "tcp://docker:2376"
+    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
   script:
-    - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
-    - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
-    - docker push $IMAGE_NAME       # Push the tagged image
-    - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
+    - docker build -t $IMAGE_NAME .
+    - docker build -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $IMAGE_NAME
+    - docker push $CI_REGISTRY_IMAGE:latest
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
 
 
 unit-test-job:   # This job runs in the test stage.
