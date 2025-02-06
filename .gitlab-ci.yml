@@ -21,6 +21,10 @@ stages:          # List of stages for jobs, and their order of execution
   - test
   - deploy
 
+variables:
+  # Define the image name using CI/CD variables
+  IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
 build_image:
   stage: build
   image: docker:latest
