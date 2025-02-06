@@ -31,10 +31,13 @@ build_image:
   services:
     - name: docker:dind
       alias: docker
-      command: ["--tls=false"]
   variables:
-     DOCKER_TLS_CERTDIR: "" 
+    DOCKER_HOST: tcp://docker:2375  # Tell Docker client where to connect
+    DOCKER_TLS_CERTDIR: ""  # Disable TLS for simplicity
+    #DOCKER_TLS_VERIFY: 1 #Optional. To activate later when needed
+    #DOCKER_CERT_PATH: /certs/client #Optional. To activate later when needed
   script:
+    - docker info  # Useful for debugging - check connection
     - docker build -t $IMAGE_NAME .
     - docker build -t $CI_REGISTRY_IMAGE:latest .
     - docker push $IMAGE_NAME
