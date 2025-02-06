@@ -26,27 +26,34 @@ variables:
 
 build:
   stage: build
-  image: docker:20.10.16  # Use the official Docker image, not a custom one
+  image: docker:20.10.16
   services:
-    - name: docker:20.10.16-dind  # Use the official Docker-in-Docker image
+    - name: docker:20.10.16-dind
       alias: docker
+      # We can't use 'volumes' here.  We'll use artifacts.
+      entrypoint: ["sh", "-c"] # Override the default entrypoint
+      command: [
+        # Generate the certificates and then sleep indefinitely
+        "dockerd-entrypoint.sh &",
+        "sleep 2", # Give dockerd time to start and generate certs
+        "mkdir -p /tmp/certs", # Directory to store copied certs
+        "cp -r /certs/* /tmp/certs/", #copy files
+        "sleep infinity"
+      ]
   variables:
-    # Define the image name with the full registry path AND the tag.
-    # This is crucial for clarity and avoiding errors.
-    IMAGE_NAME: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" 
-    # Force using TLS for DIND
-    DOCKER_TLS_CERTDIR: "/certs"
+    IMAGE_NAME: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    DOCKER_TLS_CERTDIR: "/tmp/certs" # Use /tmp/certs
     DOCKER_TLS_VERIFY: "1"
     DOCKER_HOST: "tcp://docker:2376"
     DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+  before_script:
+    - mkdir -p /tmp/certs
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker build -t $IMAGE_NAME .
     - docker build -t $CI_REGISTRY_IMAGE:latest .
     - docker push $IMAGE_NAME
     - docker push $CI_REGISTRY_IMAGE:latest
-  before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
