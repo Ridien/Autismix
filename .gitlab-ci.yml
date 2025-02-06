@@ -29,14 +29,14 @@ build_image:
   stage: build
   image: docker:latest  # Use the official Docker image
   services:
-    - docker:dind    # Docker-in-Docker (necessary for building inside a Docker container)
+    - name: $CI_REGISTRY/group/project/docker:20.10.16-dind
+      alias: docker
   script:
     - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
     - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
     - docker push $IMAGE_NAME       # Push the tagged image
     - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
   before_script:
-    - unset DOCKER_HOST
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
 
 
