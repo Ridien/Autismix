@@ -28,8 +28,6 @@ variables:
 build_image:
   stage: build
   image: docker:latest  # Use the official Docker image
-  tags:
-    - build
   services:
     - docker:dind    # Docker-in-Docker (necessary for building inside a Docker container)
   script:
@@ -39,6 +37,8 @@ build_image:
     - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
+  tags:
+    - build
 
 
 unit-test-job:   # This job runs in the test stage.
@@ -55,12 +55,12 @@ lint-test-job:   # This job also runs in the test stage.
 
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
-  tags:
-    - build
   environment: production
   script:
     - echo "Deploying application..."
     - echo "Application successfully deployed."
+  tags:
+    - build
 
 include:
   - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@main
