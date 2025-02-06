@@ -29,12 +29,12 @@ build_image:
   stage: build
   image: docker:latest
   services:
-    - name: docker:dind
-      alias: docker
-      command: ["--tls=false"] #Disable tls since we aren't setting certs.
+    - docker:24.0.7-dind-rootless
   variables:
-     DOCKER_TLS_CERTDIR: ""  # Disable TLS
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   script:
+    - docker info
     - docker build -t $IMAGE_NAME .
     - docker build -t $CI_REGISTRY_IMAGE:latest .
     - docker push $IMAGE_NAME
