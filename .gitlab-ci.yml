@@ -18,33 +18,33 @@
 
 stages:
   - build
-  - push
   - test
   - deploy
 
 variables:
-  # Use predefined CI variables for image name.  MUCH easier to manage.
   IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
 
 build_image:
   stage: build
-  image: docker:latest  # Use the official Docker image
-  services:
-    - docker:dind    # Docker-in-Docker (necessary for building inside a Docker container)
-  script:
-    - docker build -t $IMAGE_NAME .  # Build the image, tagging with short SHA
-    - docker build -t $CI_REGISTRY_IMAGE:latest .  #Also tag with latest. This is optional but useful
-
-push_image:
-  stage: push
   image: docker:latest
   services:
-    - docker:dind
-  before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY  # Login to the registry
+    - name: docker:dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375  # Tell Docker client where to connect
+    DOCKER_TLS_CERTDIR: ""  # Disable TLS for simplicity
+    #DOCKER_TLS_VERIFY: 1 #Optional. To activate later when needed
+    #DOCKER_CERT_PATH: /certs/client #Optional. To activate later when needed
   script:
-    - docker push $IMAGE_NAME       # Push the tagged image
-    - docker push $CI_REGISTRY_IMAGE:latest #Push the latest tag as well.
+    - cat /etc/hosts
+    - docker info  # Useful for debugging - check connection
+    - docker build -t $IMAGE_NAME .
+    - docker build -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $IMAGE_NAME
+    - docker push $CI_REGISTRY_IMAGE:latest
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
@@ -64,11 +64,11 @@ deploy-job:      # This job runs in the deploy stage.
   script:
     - echo "Deploying application..."
     - echo "Application successfully deployed."
-
+    
 include:
   - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@main
     inputs:
       stage: deploy
       source: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-      target: $GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION-docker.pkg.dev/$GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID/$GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME/$CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA
+      target: us-central1-docker.pkg.dev/autismia-pipeline-runner/autismia/$CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA
 
