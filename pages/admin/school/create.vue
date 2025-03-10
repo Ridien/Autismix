@@ -77,7 +77,7 @@ const submit = async () => {
 		});
 		setAlert('Escola cadastrada com sucesso!', 'success');
 	} catch (error) {
-		setAlert('Erro ao cadastrar clinica!', 'error');
+		setAlert('Erro ao cadastrar escola!', 'error');
 	}
 };
 

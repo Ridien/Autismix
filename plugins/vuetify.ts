@@ -11,9 +11,9 @@ export default defineNuxtPlugin((app) => {
 				light: {
 					dark: false, 
 					colors: {
-						primary: '#fcd95e',
-						secondary: '#8f9ed8',
-						"primary-light": '#fff4cf',
+						primary: '#1E2E6B',
+						secondary: '#E8C500',
+						"primary-light": '#8F97B6',
 						"primary-dark": '#edbd14',
 						white: '#ffffff',
 						textDefault: '#0e0c07',
