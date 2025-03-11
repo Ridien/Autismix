@@ -6,3 +6,15 @@
 .v-tooltip > .v-overlay__content {
     background-color: rgba(var(--v-theme-secondary), 1) !important;
 }
+
+.v-field__input {
+    color: rgba(var(--v-theme-textDefault), 1) !important;
+}
+
+.v-label.v-field-label.v-field-label--floating {
+    color: rgba(var(--v-theme-primary), 1) !important;
+}
+
+.v-label.v-field-label {
+    color: rgba(var(--v-theme-primary), 1) !important;
+}

@@ -9,11 +9,11 @@
                             <v-card flat variant="outlined" class="pa-5" outlined>
                                 <v-row justify="space-between">
                                     <p class="font-weight-bold text-textDefault">Inputs</p>
-                                    <v-btn @click="testMode=!testMode" icon color="secondary">
-                                        <v-icon v-if="testMode===false">
+                                    <v-btn @click="testMode=!testMode" icon color="white">
+                                        <v-icon class="text-secondary" v-if="testMode===false">
                                             mdi-test-tube
                                         </v-icon>
-                                        <v-icon v-else>
+                                        <v-icon class="text-secondary" v-else>
                                             mdi-test-tube-off
                                         </v-icon>
                                     </v-btn>
@@ -35,31 +35,42 @@
 
                             </v-card>
                             <div v-for="process, idx in config.processes" :key="process.id">
-                                <v-card color="grey" variant="outlined" class="pa-5 my-5">
+                                <v-card variant="outlined" class="pa-5 my-5">
                                     <v-row justify="space-between">
                                         <p class="font-weight-bold text-textDefault">Processo {{ `#${idx + 1}` }}
                                         </p>
-                                        <v-btn size="x-small" icon color="error" @click="config.processes.splice(idx, 1)">
+                                        <v-btn size="x-small" icon color="error" @click="processToDelete = idx; confirmDeletionDialog = true">
                                             <v-icon>
                                                 mdi-close
                                             </v-icon>
                                         </v-btn>
                                     </v-row>
                                     <v-row justify="start">
-                                        <p class="font-weight-bold text-textDefault">Insira o Prompt</p>
+                                        <v-text-field color="primary" variant="underlined" label="Insira o título do processo" v-model="config.processes[idx].title" outlined></v-text-field>
+                                    </v-row>
+                                    <v-row justify="start">
+                                        <p class="text-primary text-caption">Insira o Prompt</p>
                                     </v-row>
                                     <v-row align="center" justify="space-between" class="text-textDefault">
-                                        <v-textarea v-model="config.processes[idx].prompt" outlined></v-textarea>
+                                        <v-textarea v-model="config.processes[idx].prompt" color="primary" outlined></v-textarea>
+                                    </v-row>
+                                    <v-row justify="start" v-if="awaitingResponse">
+                                        <v-img contain max-width="64" src="public/img/typing.svg"></v-img>
+                                    </v-row>
+                                    <v-row v-if="testMode && testMessages[idx] && !awaitingResponse" justify="start">
+                                        <p v-html="testMessages[idx]" />
                                     </v-row>
                                     <v-row v-if="testMode" justify="end">
-                                        <v-btn @click="" color="primary" variant="outlined">
+                                        <v-btn :disabled="awaitingResponse" color="primary" variant="outlined" @click="sendCaseStudyMessage(config.processes[idx].prompt, idx)">
                                             <v-icon class="mr-3" size="small">mdi-star-four-points</v-icon> Gerar Resposta
                                         </v-btn>
                                     </v-row>
+
+                                    
                                 </v-card>
                             </div>
-                            <v-row no-gutters justify="end" class="my-3">
-                                <v-btn @click="config.processes.push({ prompt: '' })" color="primary">
+                            <v-row no-gutters justify="center" class="my-3">
+                                <v-btn @click="config.processes.push({ prompt: '', title: '' })" color="primary">
                                     + Adicionar Processo
                                 </v-btn>
                             </v-row>
@@ -68,6 +79,21 @@
                 </v-card>
             </v-col>
         </v-row>
+        <v-dialog v-model="confirmDeletionDialog" width="500">
+			<v-card rounded="lg">
+				<v-card-title class="text-h5 grey lighten-2">
+					Confirmação
+				</v-card-title>
+				<v-card-text>
+					Tem certeza que deseja excluir este processo?
+				</v-card-text>
+				<v-card-actions>
+					<v-spacer></v-spacer>
+					<v-btn color="blue darken-1" @click="confirmDeletionDialog = false">Cancelar</v-btn>
+					<v-btn color="secondary darken-1" @click="config.processes.splice(processToDelete, 1); confirmDeletionDialog = false">Confirmar</v-btn>
+				</v-card-actions>
+			</v-card>
+		</v-dialog>
         <v-toolbar color="#F1F1F1" class="bottom-navbar pt-2">
             <v-row no-gutters justify="center">
                 <v-btn @click="submit" class="bg-secondary text-white">Salvar Parametrização</v-btn>
@@ -90,7 +116,10 @@ const route = useRoute()
 const { $api } = useNuxtApp()
 
 const testMode = ref(false)
-const testInput = ref('teste')
+const awaitingResponse = ref(false)
+const testInput = ref('')
+const confirmDeletionDialog = ref(false)
+const processToDelete = ref(0)
 
 
 const config = reactive<any>({
@@ -99,6 +128,8 @@ const config = reactive<any>({
     processes: [
     ]
 })
+
+const testMessages = reactive<any>([])
 
 const submit = async () => {
     try {
@@ -132,7 +163,28 @@ const getPromptConfig = async () => {
     }
 }
 
+const sendCaseStudyMessage = async (prompt: string, idx: number) => {
+    try {
+        awaitingResponse.value = true
+        console.log(testInput.value, prompt)
+        const { data } = await $api('/api/admin/gemini/send-message', {
+            method: 'POST',
+            body: {
+                prompt: `${JSON.stringify(testInput.value)} \n ${prompt}`,
+                history: []
+            }
+        })
+        testMessages[idx] = data
+        awaitingResponse.value = false
+    } catch (error) {
+        setAlert('Erro ao enviar mensagem!', 'error');
+    }
+
+}
+
+
 await getPromptConfig()
+
 
 
 </script>
