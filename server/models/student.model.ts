@@ -182,20 +182,24 @@ export class Student extends Person{
         }
     };
 
-    static getTeachers = async (studentId: string): Promise<Teacher[]> => {
+    static getTeachers = async (studentId: string) => {
         try {
             const studentRef = db.collection("students").doc(studentId);
             const teachersRef = studentRef.collection("teachers");
             const querySnapshot = await teachersRef.get();
-            const teachers: Teacher[] = [];
-            querySnapshot.forEach(async (doc) => {
+
+            const teachers = [] as any[];
+            for(const doc of querySnapshot.docs) {
                 const teacherRef = doc.data().teacherRef;
                 const teacherDoc = await teacherRef.get();
+                const personDoc = await Person.getPersonById(teacherDoc.data().person_id) || {nome_completo: ''};
                 teachers.push({
                     id: teacherDoc.id,
+                    teacher_type: doc.data().teacher_type,
+                    nome: personDoc.nome_completo,
                     ...teacherDoc.data()
-                } as Teacher);
-            });
+                });
+            }
             return teachers;
         } catch (e) {
             console.error("Error fetching teachers: ", e);

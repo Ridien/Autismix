@@ -35,7 +35,7 @@
                                 <p class="font-weight-bold text-textDefault my-4">Pei</p>
                             </v-row>
                             <v-row>
-                                <p v-html="pei"></p>
+                                <p class="text-textDefault" v-html="pei"></p>
                             </v-row>
                         </v-card>
                     </v-col>
@@ -64,14 +64,14 @@ const getCaseStudy = async () => {
 const sendCaseStudyMessage = async () => {
     // Escreva um PEI (Plano Educacional Individualizado) Para o aluno acima, considerando todo o estudo de caso.
     console.log()
-    const { data } = await $api('/api/admin/gemini/send-message', {
+    const response:any = await $api('/api/admin/process/run', {
         method: 'POST',
         body: {
-            prompt: `${JSON.stringify(caseStudy.value)} \n`,
-            history: []
+            prompt_type: 'pei',
+            student_id: route.params.id
         }
     })
-    pei.value = data
+    pei.value = response.data
 }
 
 
