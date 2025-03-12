@@ -1,4 +1,5 @@
 import { db } from "../utils/db";
+import { Coordinator } from "./coordinator.model";
 import bcrypt from 'bcrypt-nodejs'
 
 export class User {
@@ -60,6 +61,43 @@ export class User {
 		}
 		catch (e) {
 			console.error("Error fetching users: ", e);
+			throw e;
+		}
+	}
+
+	static getAllUsers = async () => {
+		try {
+			const querySnapshot = await db.collection('users').get();
+			const users: any[] = [];
+			for(const doc of querySnapshot.docs) {
+				const isCoordinator = await Coordinator.getCoordinatorByUserId(doc.id)
+				console.log(isCoordinator)
+				users.push({
+					id: doc.id,
+					is_coordinator: isCoordinator || false,
+					...doc.data()
+				})
+			}
+			return users
+		} catch (error) {
+			console.error("Error fetching users: ", error);
+			throw error;
+		}
+	}
+
+	static setUserIsAdmin = async (id: string, is_admin: boolean) => {
+		try {
+			const userRef = db.collection('users').doc(id);
+			await userRef.update({
+				is_admin: is_admin,
+				updated_at: new Date()
+			});
+			const userDoc = await userRef.get();
+			const userData = userDoc.data();
+			const user = new User(userData!.email, userData!.password, userData!.is_admin, userData!.created_at, userData!.updated_at, userDoc.id);
+			return user;
+		} catch (e) {
+			console.error("Error updating user: ", e);
 			throw e;
 		}
 	}

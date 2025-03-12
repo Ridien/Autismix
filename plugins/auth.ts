@@ -9,7 +9,7 @@ export default defineNuxtPlugin(() => {
         if (authToken.value) {
             try {
                 const decodedToken = JSON.parse(Buffer.from(authToken.value.split('.')[1], 'base64').toString());
-                if (decodedToken && decodedToken.permissions && decodedToken.permissions.includes('admin')) {
+                if (decodedToken && decodedToken.permissions && (decodedToken.permissions.includes('admin') || decodedToken.permissions.includes('coordinator'))) {
                     isLoggedIn.value = true;
                 }
             } catch (error) {

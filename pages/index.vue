@@ -54,6 +54,9 @@ const login = async () => {
 		if(data.isAdmin) {
 			navigateTo('/admin')
 		}
+		if(data.isCoordinator) {
+			navigateTo('/school')
+		}
 
 	} catch (error) {
 		setAlert(error.data.message, 'error')

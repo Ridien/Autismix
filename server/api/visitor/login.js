@@ -1,4 +1,5 @@
 import { User } from "~/server/models/user.model"
+import { Coordinator } from "~/server/models/coordinator.model"
 import jwt from 'jsonwebtoken'
 
 export default defineEventHandler(async (event) => {
@@ -43,8 +44,32 @@ export const doLogin = async (email, password, user = null) => {
 				token: token,
 				isAdmin: user.is_admin
 			}}
+			return true
+		} else {
+			try {
+				const coordinator = await Coordinator.getCoordinatorByUserId(user.id)
+				if(!coordinator) {
+					throw createError({
+						statusCode: 401,
+						message: 'Invalid username or password',
+					})
+				}
+				token = jwt.sign({ user: { username: user.email, userId: user.id, schoolId: coordinator.school_id }, permissions: ['coordinator'] }, process.env.JWT_SECRET, {
+					expiresIn: "24h",
+				})
+				return { message: 'Login successful', data: {
+					token: token,
+					isCoordinator: true,
+					schoolId: coordinator.school_id
+				}
+				}
+			} catch (error) {
+				throw createError({
+					statusCode: 401,
+					message: 'Invalid username or password',
+				})
+			}
 		}
-		return true
 	} catch (error) {
 		console.log(error)
 		throw createError({
