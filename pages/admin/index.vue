@@ -1,10 +1,10 @@
 <template>
 	<v-app>
-		<v-app-bar app color="primary" dark>
-			<p class="mx-8 text-h6">Área administrativa</p>
+		<v-app-bar app color="white" dark>
+			<p class="mx-8 text-h6 text-primary font-weight-bold">Área administrativa</p>
 		</v-app-bar>
 		<v-main>
-			<v-navigation-drawer v-model="drawer" expand-on-hover rail elevation="12">
+			<v-navigation-drawer color="primary" v-model="drawer" expand-on-hover rail elevation="12">
 				<v-list>
 					<v-list-item prepend-icon="mdi-home" to="/admin">
 						<v-list-item-title>Menu Principal</v-list-item-title>

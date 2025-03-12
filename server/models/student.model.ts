@@ -2,6 +2,10 @@ import { db } from "../utils/db";
 import { Person } from "./person.model";
 import { Teacher } from "./teacher.model";
 
+interface TeacherData {
+    id: string;
+    teacher_type: string;
+}
 
 export class Student extends Person{
     school_id: string;
@@ -36,29 +40,45 @@ export class Student extends Person{
         diagnostic: string;
         student_description: string;
         school_grade: string;
-        teachers: [];
+        teachers: TeacherData[];
     }) => {
         try {
             const { teachers, ...studentData } = student;
-            const person = await Person.createPerson({
+            const batch = db.batch();
+            const personRef = db.collection("persons").doc(); 
+            batch.set(personRef, {
                 nome_completo: studentData.nome_completo,
                 data_nascimento: studentData.data_nascimento,
                 contato: studentData.contato,
                 created_at: new Date(),
                 updated_at: new Date(),
-                user_id: studentData.user_id,
                 cpf: studentData.cpf || ""
             });
-            const batch = db.batch();
-            const docRef = await db.collection("students").add({
+
+            const studentRef = db.collection("students").doc();
+            batch.set(studentRef, {
                 diagnostic: studentData.diagnostic,
                 student_description: studentData.student_description,
                 school_grade: studentData.school_grade,
                 school_id: studentData.school_id,
                 created_at: new Date(),
                 updated_at: new Date(),
-                person_id: person.id
+                person_id: personRef.id 
             });
+            
+
+            if (teachers && teachers.length > 0) {
+                for (const teacher of teachers) {
+                    const teacherStudentRef = studentRef.collection("teachers").doc(teacher.id);
+                    const teacherDocRef = db.collection("teachers").doc(teacher.id);
+                    batch.set(teacherStudentRef, { teacherRef: teacherDocRef, teacher_type: teacher.teacher_type });
+
+                    const studentTeacherRef = teacherDocRef.collection("students").doc(studentRef.id);
+                    batch.set(studentTeacherRef, { studentRef: studentRef, teacher_type: teacher.teacher_type });
+                }
+            }
+
+            await batch.commit();
             const newStudent = new Student(
                 studentData.nome_completo,
                 studentData.data_nascimento,
@@ -66,21 +86,17 @@ export class Student extends Person{
                 studentData.created_at,
                 studentData.updated_at,
                 studentData.user_id,
-                person.id,
+                personRef.id, // Use personRef.id
                 studentData.cpf,
                 studentData.school_id,
-                person.id,
+                studentRef.id, // Use studentRef.id
                 new Date(),
                 new Date(),
                 studentData.diagnostic,
                 studentData.student_description,
-                studentData.school_grade,
-                teachers
+                studentData.school_grade
             );
-            if (teachers && teachers.length > 0) {
-                await this.addTeachers(docRef.id, teachers);
-            }
-            await batch.commit();
+
             return newStudent;
 
         } catch (e) {
@@ -89,15 +105,12 @@ export class Student extends Person{
         }
     };
 
-    static addTeachers = async (studentId: string, teachers: []) => {
+    static addTeachers = async (studentId: string, teachers: TeacherData[]) => {
         try {
-            const batch = db.batch();
-            console.log(teachers)
             teachers.forEach((teacher) => {
-                Student.linkTeacherToStudent(teacher, studentId)
-                Teacher.linkStudentToTeacher(teacher, studentId);
+                Student.linkTeacherToStudent(teacher.id, studentId, teacher.teacher_type)
+                Teacher.linkStudentToTeacher(teacher.id, studentId, teacher.teacher_type);
             });
-            await batch.commit();
             return true;
         } catch (e) {
             console.error("Error adding teachers: ", e);
@@ -190,13 +203,13 @@ export class Student extends Person{
         }
     };
 
-    static linkTeacherToStudent = async (teacherId: string, studentId: string) => {
+    static linkTeacherToStudent = async (teacherId: string, studentId: string, teacher_type: string) => {
         try {
             console.log(teacherId, studentId)
             const teacherRef = db.collection("teachers").doc(teacherId);
             const studentRef = db.collection("students").doc(studentId);
             const teacherStudentRef = studentRef.collection("teachers").doc(teacherId);
-            await teacherStudentRef.set({ teacherRef: teacherRef });
+            await teacherStudentRef.set({ teacherRef: teacherRef, teacher_type: teacher_type });
             return db.collection("students").doc(studentId).collection("teachers").doc(teacherId).get();
         } catch (e) {
             console.error("Error linking teacher to student: ", e);

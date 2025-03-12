@@ -10,13 +10,13 @@
                     ]" />
                 </div>
                 <v-col cols="11">
-                    <v-card color="primary" flat min-height="85vh" v-if="currentTab === 0">
+                    <v-card color="primary-light" flat min-height="85vh" v-if="currentTab === 0">
                         <div class="mx-2 text-grey" style="position: absolute; right: 0;">
                             ID: {{ school.id }}
                         </div>
                         <v-row class="py-8" justify="center" no-gutters>
 
-                            <v-col class="bg-primary-light" cols="11">
+                            <v-col class="bg-white" cols="11">
                                 <v-row no-gutters justify="center" class="my-4">
                                     <v-col cols="11">
                                         <p class="text-h5 text-textDefault">
@@ -49,7 +49,7 @@
                         </v-row>
 
                     </v-card color="primary">
-                    <v-card color="primary" flat min-height="85vh" v-else-if="currentTab === 1">
+                    <v-card color="primary-light" flat min-height="85vh" v-else-if="currentTab === 1">
                         <v-row class="py-8" justify="center" no-gutters>
                             <v-col cols="11">
                                 <v-row justify="end" no-gutters>
@@ -91,7 +91,7 @@
                             </v-col>
                         </v-row>
                     </v-card>
-                    <v-card color="primary" flat min-height="85vh" v-else-if="currentTab === 2">
+                    <v-card color="primary-light" flat min-height="85vh" v-else-if="currentTab === 2">
                         <v-row class="py-8" justify="center" no-gutters>
                             <v-col cols="11">
                                 <v-row justify="end" no-gutters>

@@ -5,20 +5,24 @@
                 <v-col cols="6">
                     <v-text-field v-model="student.nome_completo" label="Nome do Estudante" :rules="requiredRules"
                         required></v-text-field>
-                    <v-text-field v-model="student.data_nascimento" label="Data de Nascimento" type="date"
+                    <v-text-field v-mask="'##/##/####'" v-model="student.data_nascimento" label="Data de Nascimento"
                         :rules="requiredRules" required></v-text-field>
-                    <v-text-field v-model="student.contato" label="Contato (Telefone)" :rules="requiredRules"
+                    <v-text-field v-mask="'(##) #####-####'" v-model="student.contato" label="Contato (Telefone)" :rules="requiredRules"
                         required></v-text-field>
                     <v-textarea v-model="student.diagnostic" label="Diagnóstico" :rules="requiredRules"
                         required></v-textarea>
                     <v-text-field v-model="student.student_description" label="Descrição do Estudante"></v-text-field>
                     <v-text-field v-model="student.school_grade" label="Série/Ano" :rules="requiredRules"
                         required></v-text-field>
-                    <v-autocomplete v-if="teachers.length > 0" multiple v-model="student.teachers" :items="teachers" item-title="person.nome_completo" item-value="id" label="Professores"></v-autocomplete>
-
+                    <p>Professor Regente</p>
+                    <v-autocomplete v-if="teachers.length > 0" v-model="mainTeacher.id" :items="teachers" item-title="person.nome_completo" item-value="id" label="Professores"></v-autocomplete>
+                    <p>Professor Apoio</p>
+                    <v-autocomplete v-if="teachers.length > 0" v-model="supportTeacher.id" :items="teachers" item-title="person.nome_completo" item-value="id" label="Professores"></v-autocomplete>
+                    <p>Coordenador</p>
+                    <v-autocomplete v-if="teachers.length > 0" v-model="coordinator.id" :items="teachers" item-title="person.nome_completo" item-value="id" label="Professores"></v-autocomplete>
                     <v-select v-if="!useRoute().query.schoolId" v-model="student.school_id" :items="schools" item-title="nome" item-value="id" label="Escola"
                         :rules="requiredRules" required></v-select>
-                    <v-btn color="success" @click="submit">Salvar</v-btn>
+                    <v-btn :disabled="!valid" color="success" @click="submit">Salvar</v-btn>
                 </v-col>
             </v-row>
         </v-form>
@@ -39,7 +43,9 @@ const setAlert = function (message: string, type: 'success' | 'error' | 'info') 
 
 const valid = ref(false);
 const form = ref<any>(null);
-const requiredRules = [(v: string) => !!v || 'Campo obrigatório'];
+const requiredRules = [
+    (v: string) => !!v || 'Campo obrigatório'
+];
 const emailRules = [(v: string) => /.+@.+/.test(v) || 'Email inválido'];
 
 let student = reactive({
@@ -58,13 +64,40 @@ let student = reactive({
 const teachers = ref<any[]>([]);
 const schools = ref<any[]>([]);
 
+const mainTeacher = ref<any>({
+    id: null,
+    teacher_type: 'regente'
+})
+const supportTeacher = ref<any>({
+    id: null,
+    teacher_type: 'apoio'
+})
+
+const coordinator = ref<any>({
+    id: null,
+    teacher_type: 'coordenador'
+})
+
+const getTeachers = () => {
+    const teachers = []
+    if(mainTeacher.value.id) {
+        teachers.push(mainTeacher.value)
+    }
+    if(supportTeacher.value.id) {
+        teachers.push(supportTeacher.value)
+    }
+    if(coordinator.value.id) {
+        teachers.push(coordinator.value)
+    }
+    return teachers
+}
 
 const submit = async () => {
     if (!form.value.validate()) return;
     try {
         await $api('/api/admin/student/create', {
             method: 'POST',
-            body: { ...student }
+            body: { ...student, teachers: getTeachers() }
         });
         setAlert('Estudante cadastrado com sucesso!', 'success');
     } catch (error) {

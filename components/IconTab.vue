@@ -1,6 +1,6 @@
 <template>
     <div v-for="(tab, index) of props.tabs" :key="index" class="icon-container" :class="index === props.modelValue ? 'icon-container-selected' : 'icon-container--not-selected'" @click="$emit('update:modelValue', index)">
-        <v-icon class="text-grey">
+        <v-icon :class="modelValue === index ? 'text-white' : 'text-grey'">
             {{ tab.icon }}
         </v-icon>
     </div>
@@ -25,15 +25,16 @@ const props = defineProps({
 
 <style>
 .icon-container--not-selected {
-    background-color: rgb(var(--v-theme-primary-dark));
+    background-color: white;
+    border: 1px solid rgb(var(--v-theme-primary-light));
 
     &:hover {
-        background-color: rgb(var(--v-theme-primary-light))
+        background-color: rgb(var(--v-theme-primary))
     }
 }
 
 .icon-container-selected {
-    background-color: rgb(var(--v-theme-primary));
+    background-color: rgb(var(--v-theme-primary-light));
 }
 
 .icon-container {

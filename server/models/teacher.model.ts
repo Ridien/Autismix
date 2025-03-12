@@ -116,12 +116,12 @@ export class Teacher extends Person {
 
     }
 
-    static linkStudentToTeacher = async (studentId: string, teacherId: string) => {
+    static linkStudentToTeacher = async (studentId: string, teacherId: string, teacher_type: string) => {
         try {
             const studentRef = db.collection("students").doc(studentId);
             const teacherRef = db.collection("teachers").doc(teacherId);
             const studentTeacherRef = teacherRef.collection("students").doc(studentId);
-            await studentTeacherRef.set({ studentRef: studentRef });
+            await studentTeacherRef.set({ studentRef: studentRef, teacher_type: teacher_type });
             return db.collection("teachers").doc(teacherId).collection("students").doc(studentId).get();
         } catch (e) {
             console.error("Error linking student to teacher: ", e);
