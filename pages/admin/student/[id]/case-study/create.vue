@@ -27,6 +27,11 @@ const route = useRoute()
 const { $api } = useNuxtApp()
 const requiredRules = [(v: string | null) => !!v || 'Campo obrigatório']
 const requiredRulesBoolean = [(v: boolean | null) => v !== null || 'Campo obrigatório']
+const alertsStore = useAlertStore()
+const setAlert = function (message: string, type: 'success' | 'error' | 'info') {
+    alertsStore.addAlert(message, type)
+};
+
 
 const caseStudy : { [key: string]: any } = reactive({
     student_id: route.params.id,
@@ -485,6 +490,23 @@ const getStudentData = async () => {
 getStudentData()
 
 
+const getCaseStudy = async () => {
+    const response = await $api(`/api/admin/case-study/student/${route.params.id}/get`, {
+        method: 'GET'
+    })
+    if(response.data[0]) {
+        const data = response.data[0]
+        console.log(data)
+        caseStudy.title = data.title
+        
+        data.case_study_data.forEach((item: any) => {
+            caseStudy.formFields[item.field] = item.response
+        })
+        caseStudy.student_id = data.student_id
+    }
+}
+getCaseStudy()
+
 const submit = async () => {
     try {
         const caseStudyTitledForm = caseStudyForm.map(
@@ -503,8 +525,11 @@ const submit = async () => {
                 formFields: caseStudyTitledForm
             }
         })
+        setAlert('Estudo de caso salvo com sucesso', 'success')
     } catch (error) {
         console.error(error)
+        setAlert('Erro ao salvar estudo de caso', 'success')
+
     }
 }
 

@@ -36,6 +36,23 @@ export class CaseStudy {
             throw e;
         }
     };
+    static updateCaseStudy = async (case_study_id: string, caseStudy: { title: string; case_study_data: Object; student_id: string, student_data: Object }) => {
+        try {
+            const caseStudyDocument = {
+                title: caseStudy.title,
+                updated_at: new Date(),
+                case_study_data: caseStudy.case_study_data,
+                student_id: caseStudy.student_id,
+                student_data: caseStudy.student_data
+            }
+            const docRef = await db.collection('case_studies').doc(case_study_id).update(caseStudyDocument);
+            return new CaseStudy(case_study_id, caseStudyDocument.title, new Date(), caseStudyDocument.updated_at, caseStudyDocument.case_study_data, caseStudyDocument.student_id);
+        } catch (e) {
+            console.error("Error updating document: ", e);
+            throw e;
+        }
+
+    }
 
     static getCaseStudiesByStudentId = async (studentId: string) => {
         try {

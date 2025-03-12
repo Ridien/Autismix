@@ -1,34 +1,32 @@
 <template>
-	<v-app>
-		<v-row no-gutters>
-			<v-img class="ma-0 pa-0" :class="{ 'background-class': true }">
-				<v-row no-gutters class="menu px-5 py-3" align="center">
-					<v-img src="" max-height="64px" max-width="64px" contain></v-img>
-					<h2 class="text-primary-dark ma-0 pa-0 mx-2 pt-3">Autismia</h2>
-				</v-row>
-				<v-row class="main-container" no-gutters justify="center" align="center">
-					<v-col cols="12" md="4">
-						<v-card elevation="12" class="bg-white ma-12 mt-n6 rounded-lg">
-							<v-row no-gutters justify="center" class="py-4 px-0">
-								<v-col cols="11">
-									<h2 class="font-weight-bold text-h5 mb-5 text-primary-dark">Por favor, faça o login</h2>
-									<p class="primary--text">Email</p>
-									<v-text-field variant="outlined" v-model="email"></v-text-field>
-									<p class="primary--text">Senha</p>									
-									<v-text-field variant="outlined" v-model="password" type="password"></v-text-field>
-									<v-btn class="bg-secondary" block @click="login">
-										<p class="text-white pa-0 ma-0">
-											Login
-										</p>
-									</v-btn>
-
-								</v-col>
-							</v-row>
-						</v-card>
-					</v-col>
-				</v-row>
-			</v-img>
+	<v-app style="height:100vh">
+		<v-row no-gutters justify="start" style="max-height:100vh">
+			<v-img src='public/img/login-banner.png' contain class="ma-0 pa-0" :class="{ 'background-class': true }" />
 		</v-row>
+		<div style="position:fixed;right:0;width:40%; height:100vh">
+			<div class="bg-tertiary right-detail" />
+			<v-row style="height:100vh !important" class="main-container bg-white menu-border" no-gutters justify="center" align="center">
+				<v-col cols="12" md="10">
+					<v-card variant="flat" class="bg-white ma-12 mt-n6 rounded-lg">
+						<v-row no-gutters justify="center" class="py-4 px-0">
+							<v-col cols="11">
+								<h2 class="font-weight-bold text-h5 mb-5 text-primary text-center">Seja Bem-vindo!</h2>
+								<p class="font-weight-bold mb-5 text-black">Faça seu login</p>
+								<v-text-field variant="outlined" v-model="email" label="Email"></v-text-field>
+								<v-text-field variant="outlined" v-model="password" type="password" label="Senha"></v-text-field>
+								<v-btn class="bg-secondary" block @click="login">
+									<p class="text-white pa-0 ma-0">
+										Fazer Login
+									</p>
+								</v-btn>
+	
+							</v-col>
+						</v-row>
+					</v-card>
+				</v-col>
+			</v-row>
+		</div>
+		
 	</v-app>
 </template>
 
@@ -76,7 +74,27 @@ const login = async () => {
 	background-color: #fff4ce;
 }
 
+:deep .v-img__img--contain {
+	height: 100vh;
+	width: auto !important;
+}
+
 .menu {
 	height: 9%;
 }
+
+.menu-border {
+	border-radius: 16px 0px 0px 16px;
+	box-shadow: -16px 0px 6px 5px rgba(0,0,0,0.25) !important;
+}
+
+.right-detail {
+	position: fixed;
+	right: 0;
+	height: 100vh; 
+	width: 16px; 
+	border-radius: 16px 0px 0px 16px;
+}
+
 </style>
+	
