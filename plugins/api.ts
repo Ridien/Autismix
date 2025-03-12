@@ -1,6 +1,6 @@
 
 export default defineNuxtPlugin((nuxtApp) => {
-    
+    console.log(process.env)
     const api = $fetch.create({
         onRequest({ request, options, error }) {
             if (useCookie('authToken').value) {
@@ -12,7 +12,10 @@ export default defineNuxtPlugin((nuxtApp) => {
             if (response.status === 401) {
                 await nuxtApp.runWithContext(() => navigateTo('/'))
             }
-        }
+        },
+        baseURL: process.env.APP_URL
+    
+
     })
     return {
         provide: {

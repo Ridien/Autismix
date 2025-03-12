@@ -15,6 +15,13 @@ export default defineNuxtConfig({
 			]
 		}
 	},
+
+	runtimeConfig: {
+		public: {
+			APP_URL: process.env.APP_URL
+		}
+	},
+
 	build: {
 		transpile: ['vuetify'],
 	},
