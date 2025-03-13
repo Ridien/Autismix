@@ -78,12 +78,21 @@
                                             </v-tooltip>
                                             <v-tooltip location="top">
                                                 <template v-slot:activator="{ props }">
-                                                    <v-btn color="green" v-bind="props" class="ma-2" small icon
+                                                    <v-btn color="white" v-bind="props" class="ma-2" small icon
                                                         :to="`/admin/student/${item.id}/pei/create`">
-                                                        <v-icon class="text-white">mdi-file-star-outline</v-icon>
+                                                        <v-icon class="text-secondary">mdi-file-star-outline</v-icon>
                                                     </v-btn>
                                                 </template>
                                                 <span>Criar Pei</span>
+                                            </v-tooltip>
+                                            <v-tooltip location="top">
+                                                <template v-slot:activator="{ props }">
+                                                    <v-btn variant="outlined" color="primary" v-bind="props" class="ma-2" small icon
+                                                        :to="`/admin/student/${item.id}`">
+                                                        <v-icon class="primary">mdi-account-edit</v-icon>
+                                                    </v-btn>
+                                                </template>
+                                                <span>Visualizar e Editar</span>
                                             </v-tooltip>
                                         </v-row>
                                     </template>

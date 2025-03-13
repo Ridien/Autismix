@@ -2,9 +2,9 @@
 	<v-row no-gutters align="center" class="my-2" @mouseover="showEditNameButton = true"
 		@mouseleave="showEditNameButton = false">
 		<v-row no-gutters align="center" v-if="!isEditing">
-			<p class="body-1 text-textDefault">{{ title }}{{title?':':''}}</p>
+			<p class="body-1 text-primary">{{ title }}{{title?':':''}}</p>
 			<p class="body-1" :class="title?'mx-5':''">{{ value }}</p>
-			<v-btn @click="isEditing = true" flat size="36" color="primary" v-if="showEditNameButton">
+			<v-btn @click="isEditing = true" flat size="24" color="primary" v-if="showEditNameButton">
 				<v-icon>mdi-pencil</v-icon>
 			</v-btn>
 		</v-row>

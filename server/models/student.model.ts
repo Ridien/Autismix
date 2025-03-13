@@ -105,6 +105,86 @@ export class Student extends Person{
         }
     };
 
+    static updateStudent = async (student_id: string, student: {
+        nome_completo: string;
+        cpf: string;
+        data_nascimento: Date;
+        contato: string;
+        created_at: Date;
+        updated_at: Date;
+        user_id: string | null;
+        school_id: string;
+        diagnostic: string;
+        student_description: string;
+        school_grade: string;
+        teachers: TeacherData[];
+    }) => {
+        try {
+            console.log(student, student_id)
+            const { teachers, ...studentData } = student;
+            const batch = db.batch();
+            const studentRef = await db.collection("students").doc(student_id);
+            const studentDoc = await studentRef.get();
+            const personRef = db.collection("persons").doc(studentDoc.data()?.person_id);
+            batch.update(personRef, {
+                nome_completo: studentData.nome_completo,
+                data_nascimento: studentData.data_nascimento,
+                contato: studentData.contato,
+                updated_at: new Date(),
+                cpf: studentData.cpf || ""
+            });
+            batch.update(studentRef, {
+                diagnostic: studentData.diagnostic,
+                student_description: studentData.student_description,
+                school_grade: studentData.school_grade,
+                school_id: studentData.school_id,
+                updated_at: new Date(),
+            });
+            const oldTeachers = await this.getTeachers(student_id);
+            oldTeachers.forEach(async (teacher) => {
+                const teacherStudentRef = studentRef.collection("teachers").doc(teacher.id);
+                batch.delete(teacherStudentRef);
+                const teacherDocRef = db.collection("teachers").doc(teacher.id);
+                const studentTeacherRef = teacherDocRef.collection("students").doc(studentRef.id);
+                batch.delete(studentTeacherRef);
+            });
+            if (teachers && teachers.length > 0) {
+                for (const teacher of teachers) {
+                    const teacherStudentRef = studentRef.collection("teachers").doc(teacher.id);
+                    const teacherDocRef = db.collection("teachers").doc(teacher.id);
+                    batch.set(teacherStudentRef, { teacherRef: teacherDocRef, teacher_type: teacher.teacher_type });
+
+                    const studentTeacherRef = teacherDocRef.collection("students").doc(studentRef.id);
+                    batch.set(studentTeacherRef, { studentRef: studentRef, teacher_type: teacher.teacher_type });
+                }
+            }
+            await batch.commit();
+            const newStudent = new Student(
+                studentData.nome_completo,
+                studentData.data_nascimento,
+                studentData.contato,
+                studentData.created_at,
+                studentData.updated_at,
+                studentData.user_id,
+                personRef.id,
+                studentData.cpf,
+                studentData.school_id,
+                studentRef.id,
+                new Date(),
+                new Date(),
+                studentData.diagnostic,
+                studentData.student_description,
+                studentData.school_grade
+            );
+
+            return newStudent;
+
+        } catch (e) {
+            console.error("Error adding document: ", e);
+            throw e;
+        }
+    };
+
     static addTeachers = async (studentId: string, teachers: TeacherData[]) => {
         try {
             teachers.forEach((teacher) => {
